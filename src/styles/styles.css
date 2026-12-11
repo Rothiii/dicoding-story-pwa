@@ -201,6 +201,8 @@ header {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid #e2ebf5;
 }
 
 
@@ -467,6 +469,8 @@ h1 {
     flex-direction: row;
     align-items: center;
     margin-inline-start: 6px;
+    padding-block-start: 0;
+    border-block-start: 0;
     padding-inline-start: 10px;
     border-inline-start: 1px solid #c6e2ff;
   }
