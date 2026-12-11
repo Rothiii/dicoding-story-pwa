@@ -5,6 +5,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 // GitHub Pages project site: https://rothiii.github.io/dicoding-story-pwa/
 export default defineConfig({
   base: '/dicoding-story-pwa/',
+preview: {
+  allowedHosts: true,
+},
   root: resolve(__dirname, 'src'),
   publicDir: resolve(__dirname, 'src', 'public'),
   build: {

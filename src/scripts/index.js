@@ -2,10 +2,11 @@
 import '../styles/styles.css';
 
 import App from './pages/app';
-import { isLoggedIn, logout, getUser } from './utils/auth';
+import { isLoggedIn, logout } from './utils/auth';
 import { getSubscription, isNotificationSupported, subscribeToPush, unsubscribeFromPush } from './utils/notification';
 import { removeSubscription, sendSubscription } from './data/api';
 import { syncPendingStories } from './utils/sync';
+import { showToast } from './utils/ui';
 
 function syncAuthUi() {
   const loggedIn = isLoggedIn();
@@ -17,11 +18,6 @@ function syncAuthUi() {
     el.hidden = !loggedIn;
   });
 
-  const user = getUser();
-  const brand = document.querySelector('.brand-name');
-  if (brand && user?.name) {
-    brand.textContent = `Dicoding Story · ${user.name}`;
-  }
 }
 
 async function registerServiceWorker() {
@@ -36,7 +32,13 @@ async function registerServiceWorker() {
   }
 }
 
-async function syncPushButton() {
+async function setPushLabel(button, text) {
+  const label = button.querySelector('.nav-label');
+  if (label) label.textContent = text;
+  else button.textContent = text;
+}
+
+function syncPushButton() {
   const button = document.querySelector('#push-toggle');
   if (!button) return;
 
@@ -46,7 +48,7 @@ async function syncPushButton() {
   }
 
   const subscription = await getSubscription();
-  button.textContent = subscription ? 'Matikan Notifikasi' : 'Aktifkan Notifikasi';
+  setPushLabel(button, subscription ? 'Matikan Notifikasi' : 'Aktifkan Notifikasi');
   button.dataset.subscribed = subscription ? 'true' : 'false';
 }
 
@@ -79,16 +81,16 @@ document.addEventListener('DOMContentLoaded', async () => {
           const subscription = await getSubscription();
           if (subscription) await removeSubscription(subscription);
           await unsubscribeFromPush();
-          pushButton.textContent = 'Aktifkan Notifikasi';
+          setPushLabel(pushButton, 'Aktifkan Notifikasi');
           pushButton.dataset.subscribed = 'false';
         } else {
           const subscription = await subscribeToPush();
           await sendSubscription(subscription);
-          pushButton.textContent = 'Matikan Notifikasi';
+          setPushLabel(pushButton, 'Matikan Notifikasi');
           pushButton.dataset.subscribed = 'true';
         }
       } catch (error) {
-        alert(error.message || 'Gagal mengubah langganan notifikasi.');
+        showToast(error.message || 'Gagal mengubah langganan notifikasi.');
       } finally {
         pushButton.disabled = false;
       }

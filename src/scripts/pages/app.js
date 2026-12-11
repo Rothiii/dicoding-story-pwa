@@ -52,6 +52,20 @@ class App {
     this.#content.innerHTML = await page.render();
     await page.afterRender();
     this.#content.focus();
+    this.#highlightNav();
+  }
+
+  #highlightNav() {
+    const hash = location.hash || '#/';
+    let key = 'home';
+    if (hash.startsWith('#/saved')) key = 'saved';
+    else if (hash.startsWith('#/add')) key = 'add';
+    else if (hash.startsWith('#/about')) key = 'about';
+
+    this.#navigationDrawer.querySelectorAll('[data-nav]').forEach((link) => {
+      if (link.dataset.nav === key) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
   }
 
   async renderPage() {
