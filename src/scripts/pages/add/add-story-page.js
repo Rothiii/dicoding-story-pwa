@@ -160,7 +160,6 @@ export default class AddStoryPage {
       if (!navigator.onLine) {
         await queueStoryForSync({ description: text, photo: photoFile, lat: this.#lat, lon: this.#lon });
         errorBox.textContent = '';
-        alert('Kamu sedang offline. Cerita disimpan di antrean dan dikirim otomatis saat online.');
         location.hash = '#/saved';
         button.disabled = false;
         button.textContent = 'Kirim Cerita';
@@ -183,7 +182,6 @@ export default class AddStoryPage {
         location.hash = '#/';
       } catch {
         await queueStoryForSync({ description: text, photo: photoFile, lat: this.#lat, lon: this.#lon });
-        alert('Koneksi gagal. Cerita disimpan di antrean offline dan akan dikirim otomatis.');
         location.hash = '#/saved';
       } finally {
         hideLoader();
