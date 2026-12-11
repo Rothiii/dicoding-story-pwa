@@ -488,3 +488,10 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .loader__spinner { animation: none; }
 }
+
+.nav-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  margin-right: 6px;
+}
