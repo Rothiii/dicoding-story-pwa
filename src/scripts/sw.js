@@ -93,14 +93,15 @@ self.addEventListener('push', (event) => {
   })();
 
   const options = payload.options || {};
-  const storyId = options.data?.storyId || payload.data?.storyId || payload.storyId;
+  // Skema Dicoding: { title, options: { body, data: { id } } }
+  const storyId = options.data?.id || payload.data?.id || payload.storyId;
 
   event.waitUntil(
     self.registration.showNotification(payload.title || 'Cerita baru di Dicoding Story', {
       body: options.body || payload.body || 'Ada cerita baru untuk kamu.',
       icon: options.icon || payload.icon || 'icons/icon-192.png',
       badge: 'icons/icon-192.png',
-      data: { storyId, url: `/#/story/${storyId}` },
+      data: { storyId },
       actions: [{ action: 'view', title: 'Lihat detail' }],
     })
   );

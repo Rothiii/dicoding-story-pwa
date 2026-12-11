@@ -7,7 +7,7 @@ const ENDPOINTS = {
   STORIES: `${CONFIG.BASE_URL}/stories`,
   STORY_DETAIL: (id) => `${CONFIG.BASE_URL}/stories/${id}`,
   SUBSCRIBE: `${CONFIG.BASE_URL}/notifications/subscribe`,
-  UNSUBSCRIBE: `${CONFIG.BASE_URL}/notifications/unsubscribe`,
+  UNSUBSCRIBE: `${CONFIG.BASE_URL}/notifications/subscribe`,
 };
 
 function authHeader() {
@@ -66,10 +66,11 @@ export async function addStory({ description, photo, lat, lon }) {
 }
 
 export async function sendSubscription(subscription) {
+  const json = subscription.toJSON ? subscription.toJSON() : subscription;
   const response = await fetch(ENDPOINTS.SUBSCRIBE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeader() },
-    body: JSON.stringify(subscription.toJSON ? subscription.toJSON() : subscription),
+    body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }),
   });
   return response.json();
 }

@@ -27,10 +27,13 @@ export default defineConfig({
       injectRegister: null,
       devOptions: { enabled: false },
       manifest: {
+        id: '/dicoding-story-pwa/',
         name: 'Dicoding Story',
         short_name: 'Dicoding Story',
         description: 'Berbagi cerita seputar Dicoding lengkap dengan lokasi pada peta.',
         lang: 'id',
+        dir: 'ltr',
+        categories: ['social', 'travel'],
         start_url: '/dicoding-story-pwa/#/',
         scope: '/dicoding-story-pwa/',
         display: 'standalone',
