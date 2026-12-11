@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Berbagi cerita seputar Dicoding lengkap dengan lokasi pada peta." />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <title>Dicoding Story</title>
+  <script type="module" crossorigin src="/dicoding-story-pwa/assets/index-DBbfWixN.js"></script>
+  <link rel="stylesheet" crossorigin href="/dicoding-story-pwa/assets/index-IzXgQM2n.css">
+<link rel="manifest" href="/dicoding-story-pwa/manifest.webmanifest"></head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <header class="main-header-bar">
+    <div class="main-header container">
+      <a class="brand-name" href="#">Dicoding Story</a>
+
+      <nav id="navigation-drawer" class="navigation-drawer" aria-label="Navigasi utama">
+        <ul id="nav-list" class="nav-list">
+          <li><a href="#/">Beranda</a></li>
+          <li><a href="#/saved">Tersimpan</a></li>
+          <li><a href="#/add">Tambah Cerita</a></li>
+          <li><a href="#/about">Tentang</a></li>
+          <li><a href="#/login" data-auth="guest">Masuk</a></li>
+          <li><a href="#/register" data-auth="guest">Daftar</a></li>
+          <li><button id="logout-button" class="link-button" type="button" data-auth="user">Keluar</button></li>
+          <li><button id="push-toggle" class="link-button" type="button" data-auth="user">Aktifkan Notifikasi</button></li>
+        </ul>
+        <button id="drawer-button" class="drawer-button" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navigation-drawer">☰</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="global-loader" class="loader" hidden>
+    <span class="loader__spinner" aria-hidden="true"></span>
+    <span class="loader__text" role="status" aria-live="polite">Memuat...</span>
+  </div>
+
+  <main id="main-content" class="main-content" tabindex="-1"></main>
+
+  <footer class="main-footer">
+    <p>Dibuat untuk submission kelas Belajar Pengembangan Web Intermediate.</p>
+  </footer>
+</body>
+</html>
