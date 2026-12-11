@@ -32,13 +32,13 @@ async function registerServiceWorker() {
   }
 }
 
-async function setPushLabel(button, text) {
+function setPushLabel(button, text) {
   const label = button.querySelector('.nav-label');
   if (label) label.textContent = text;
   else button.textContent = text;
 }
 
-function syncPushButton() {
+async function syncPushButton() {
   const button = document.querySelector('#push-toggle');
   if (!button) return;
 
