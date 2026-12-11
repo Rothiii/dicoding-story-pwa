@@ -58,13 +58,6 @@ export default class HomeView {
     document.querySelector('#story-search').addEventListener('input', (event) => handler(event.target.value));
   }
 
-  bindStorySelect(handler) {
-    document.querySelector('#story-list').addEventListener('click', (event) => {
-      const card = event.target.closest('.story-card');
-      if (card) handler(card.dataset.id);
-    });
-  }
-
   showStatus(text) {
     const status = document.querySelector('#story-status');
     if (status) status.textContent = text;
@@ -76,14 +69,15 @@ export default class HomeView {
       .map(
         (story) => `
           <li>
-            <button class="story-card" type="button" data-id="${story.id}">
+            <a class="story-card" href="#/story/${story.id}" data-id="${story.id}">
               <img class="story-card__image" src="${story.photoUrl}" alt="Foto cerita dari ${story.name}" loading="lazy" />
               <span class="story-card__body">
                 <strong class="story-card__name">${story.name}</strong>
                 <span class="story-card__desc">${story.description}</span>
                 <time class="story-card__date" datetime="${story.createdAt}">${showFormattedDate(story.createdAt, 'id-ID')}</time>
+                <span class="story-card__cta">Lihat detail</span>
               </span>
-            </button>
+            </a>
           </li>
         `
       )

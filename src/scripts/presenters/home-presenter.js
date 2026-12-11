@@ -16,7 +16,6 @@ export default class HomePresenter {
 
     this.view.initMap();
     this.view.bindSearch((keyword) => this.search(keyword));
-    this.view.bindStorySelect((id) => this.selectStory(id));
 
     this.view.showStatus('Memuat cerita...');
     try {

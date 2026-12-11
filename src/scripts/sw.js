@@ -1,85 +1,70 @@
-import { precacheAndRoute } from 'workbox-precaching';
+import { precacheAndRoute, cleanupOutdatedCaches, createHandlerBoundToURL } from 'workbox-precaching';
+import { registerRoute, NavigationRoute } from 'workbox-routing';
+import { StaleWhileRevalidate, CacheFirst, NetworkFirst } from 'workbox-strategies';
+import { ExpirationPlugin } from 'workbox-expiration';
+import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 
-// Daftar aset app shell diinjeksi oleh vite-plugin-pwa saat build.
+// --- Precaching: app shell hasil build (vite-plugin-pwa injectManifest) ---
 precacheAndRoute(self.__WB_MANIFEST);
+cleanupOutdatedCaches();
 
-const API_URL = 'https://story-api.dicoding.dev/v1';
-const SHELL_CACHE = 'story-shell-v1';
-const API_CACHE = 'story-api-v1';
-const IMAGE_CACHE = 'story-images-v1';
+// SPA dengan hash router: semua navigasi dilayani shell yang sudah di-precache.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
+
+// --- Runtime caching ---
+
+// Daftar cerita dari API: NetworkFirst, jatuh ke cache saat offline.
+registerRoute(
+  ({ url, request }) => url.origin === 'https://story-api.dicoding.dev' && request.mode !== 'navigate' && !url.pathname.includes('/images/'),
+  new NetworkFirst({
+    cacheName: 'story-api-v1',
+    networkTimeoutSeconds: 8,
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [0, 200] }),
+      new ExpirationPlugin({ maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 }),
+    ],
+  })
+);
+
+// Foto cerita: CacheFirst, tahan 30 hari, maksimal 80 foto.
+registerRoute(
+  ({ url }) => url.origin === 'https://story-api.dicoding.dev' && url.pathname.includes('/images/'),
+  new CacheFirst({
+    cacheName: 'story-images-v1',
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [0, 200] }),
+      new ExpirationPlugin({ maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 30 }),
+    ],
+  })
+);
+
+// Tile peta: CacheFirst dengan batas umur dan jumlah.
+registerRoute(
+  ({ url }) => /tile\.openstreetmap\.org|basemaps\.cartocdn\.com|arcgisonline\.com|opentopomap\.org/.test(url.hostname),
+  new CacheFirst({
+    cacheName: 'map-tiles-v1',
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [0, 200] }),
+      new ExpirationPlugin({ maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 7 }),
+    ],
+  })
+);
+
+// Aset CDN pihak ketiga (Leaflet): StaleWhileRevalidate.
+registerRoute(
+  ({ url }) => url.origin === 'https://unpkg.com',
+  new StaleWhileRevalidate({
+    cacheName: 'cdn-assets-v1',
+    plugins: [new CacheableResponsePlugin({ statuses: [0, 200] })],
+  })
+);
 
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    (async () => {
-      const keep = new Set([SHELL_CACHE, API_CACHE, IMAGE_CACHE]);
-      const keys = await caches.keys();
-      await Promise.all(keys.filter((key) => !keep.has(key)).map((key) => caches.delete(key)));
-      await self.clients.claim();
-    })()
-  );
-});
-
-// Stale-while-revalidate untuk data dinamis dari API.
-async function staleWhileRevalidate(request, cacheName) {
-  const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
-  const network = fetch(request)
-    .then((response) => {
-      if (response && response.ok) cache.put(request, response.clone());
-      return response;
-    })
-    .catch(() => null);
-  return cached || (await network) || Response.error();
-}
-
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  if (request.method !== 'GET') return;
-
-  const url = new URL(request.url);
-
-  if (url.href.startsWith(API_URL)) {
-    event.respondWith(staleWhileRevalidate(request, API_CACHE));
-    return;
-  }
-
-  if (/tile\.openstreetmap\.org|basemaps\.cartocdn\.com/.test(url.hostname)) {
-    event.respondWith(
-      caches.open(IMAGE_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        try {
-          const response = await fetch(request);
-          if (response.ok) cache.put(request, response.clone());
-          return response;
-        } catch {
-          return cached || Response.error();
-        }
-      })
-    );
-    return;
-  }
-
-  if (url.origin === self.location.origin && request.mode === 'navigate') {
-    event.respondWith(
-      (async () => {
-        try {
-          const response = await fetch(request);
-          const cache = await caches.open(SHELL_CACHE);
-          cache.put(request, response.clone());
-          return response;
-        } catch {
-          const cache = await caches.open(SHELL_CACHE);
-          const shellUrl = new URL('index.html', self.location.href).href;
-          return (await cache.match(request)) || (await cache.match(shellUrl)) || Response.error();
-        }
-      })()
-    );
-  }
+  event.waitUntil(self.clients.claim());
 });
 
 // Push notification: judul, icon, dan pesan diambil dari data event.
