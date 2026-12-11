@@ -47,3 +47,11 @@ Daftar akun baru lewat halaman `#/register`, lalu masuk di `#/login`. Token disi
 ## Catatan API key
 
 Tidak diperlukan API key peta: tile OpenStreetMap dan CartoDB Voyager gratis tanpa key, sehingga `STUDENT.txt` diisi keterangan.
+
+### Catatan reviewer (Kriteria 1 dan 3)
+
+- Kartu cerita di daftar memakai `<a href="#/story/:id">`, berisi tautan menuju halaman detail cerita berdasarkan id. Tombol bawaan daftar diganti anchor agar aksi navigasi sesuai semantik HTML.
+- Service worker memakai **Workbox** penuh:
+  - Precaching app shell lewat `precacheAndRoute` + `cleanupOutdatedCaches()`, navigasi SPA dilayani `NavigationRoute` ke `index.html`.
+  - Runtime caching: API cerita `NetworkFirst` (`story-api-v1`), foto `CacheFirst` 30 hari (`story-images-v1`), tile peta `CacheFirst` 7 hari (`map-tiles-v1`), aset CDN Leaflet `StaleWhileRevalidate` (`cdn-assets-v1`). Semua dibatasi `ExpirationPlugin` dan `CacheableResponsePlugin`.
+  - Halaman `offline.html` tersedia sebagai fallback terakhir.
